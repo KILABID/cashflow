@@ -3,10 +3,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 import { useEffect, useState } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-import { initAuth } from '@/api/client';
-import { isAuthenticated } from '@/session/storage';
+import { AnimatedSplashOverlay } from '@/shared/components/ui/animated-icon';
+import { initAuth } from '@/shared/api/client';
+import { isAuthenticated } from '@/shared/session/storage';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -69,7 +68,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      {inAuthGroup ? <Slot /> : <AppTabs />}
+      <Slot />
     </ThemeProvider>
   );
 }

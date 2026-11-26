@@ -12,11 +12,11 @@ import {
   View,
 } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing, Radius, Glass, Colors, Shadow, BottomTabInset } from '@/constants/theme';
-import { authApi } from '@/api/client';
-import { saveTokens } from '@/session/storage';
+import { ThemedText } from '@/shared/components/ui/themed-text';
+import { ThemedView } from '@/shared/components/ui/themed-view';
+import { Spacing, Radius, Glass, Colors, Shadow, BottomTabInset } from '@/shared/constants/theme';
+import { authApi } from '@/shared/api/client';
+import { saveTokens } from '@/shared/session/storage';
 import { useRouter } from 'expo-router';
 
 export default function LoginScreen() {
