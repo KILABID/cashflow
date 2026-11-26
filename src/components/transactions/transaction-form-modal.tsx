@@ -14,6 +14,7 @@ import {
 import { ApiErrorClass, transactionApi } from '@/api/client';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/api/types';
 import { ThemedText } from '@/components/themed-text';
+import { DatePickerField } from '@/components/ui/date-picker-field';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -334,21 +335,7 @@ export function TransactionFormModal({
                     </Pressable>
                   </View>
                 </View>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: colors.backgroundElement,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={colors.textSecondary}
-                  value={occurredAt}
-                  onChangeText={setOccurredAt}
-                  maxLength={10}
-                />
+                <DatePickerField value={occurredAt} onChange={setOccurredAt} />
               </View>
 
               {/* Metode Pembayaran */}

@@ -89,6 +89,19 @@ export function toISODate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+export function parseISODate(dateStr: string): Date {
+  const parts = dateStr.split('T')[0].split('-');
+  if (parts.length === 3) {
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+    if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d)) {
+      return new Date(y, m, d);
+    }
+  }
+  return new Date();
+}
+
 export function getTodayISO(): string {
   return toISODate(new Date());
 }
