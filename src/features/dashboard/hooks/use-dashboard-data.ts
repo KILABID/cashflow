@@ -87,6 +87,7 @@ export function useDashboardData() {
     user,
     summary,
     recentTransactions,
+    categories,
     categoryMap,
     loading,
     refreshing,

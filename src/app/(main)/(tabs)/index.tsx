@@ -1,18 +1,21 @@
-import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Link, useRouter, type Href } from 'expo-router';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHeroCard } from '@/features/dashboard/components/balance-hero-card';
 import { CategoryBreakdownCard } from '@/features/dashboard/components/category-breakdown-card';
-import { ThemedText } from '@/shared/components/ui/themed-text';
-import { ThemedView } from '@/shared/components/ui/themed-view';
+import { useDashboardData, type PeriodMode } from '@/features/dashboard/hooks/use-dashboard-data';
+import { TransactionFormModal } from '@/features/transactions/components/transaction-form-modal';
 import { TransactionRow } from '@/features/transactions/components/transaction-row';
 import { ErrorBanner } from '@/shared/components/ui/error-banner';
 import { GlassCard } from '@/shared/components/ui/glass-card';
 import { SegmentedFilter } from '@/shared/components/ui/segmented-filter';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { ThemedText } from '@/shared/components/ui/themed-text';
+import { ThemedView } from '@/shared/components/ui/themed-view';
 import {
   BottomTabInset,
   Colors,
@@ -22,12 +25,50 @@ import {
   Spacing,
 } from '@/shared/constants/theme';
 import { useColorScheme } from '@/shared/hooks/use-color-scheme';
-import { useDashboardData, type PeriodMode } from '@/features/dashboard/hooks/use-dashboard-data';
 import { getGreetingID } from '@/shared/utils/format';
 
 const PERIOD_OPTIONS: readonly { key: PeriodMode; label: string }[] = [
   { key: 'month', label: 'Bulan ini' },
   { key: 'all', label: 'Semua' },
+];
+
+interface QuickFeatureItem {
+  href: Href;
+  label: string;
+  description: string;
+  iosIcon: SFSymbol;
+  androidIcon: string;
+}
+
+const QUICK_FEATURES: readonly QuickFeatureItem[] = [
+  {
+    href: '/budgets',
+    label: 'Budget',
+    description: 'Batas pengeluaran bulanan',
+    iosIcon: 'creditcard.fill',
+    androidIcon: 'account_balance_wallet',
+  },
+  {
+    href: '/recurring',
+    label: 'Jadwal berulang',
+    description: 'Langganan & tagihan rutin',
+    iosIcon: 'arrow.trianglehead.2.clockwise',
+    androidIcon: 'autorenew',
+  },
+  {
+    href: '/analytics',
+    label: 'Analitik',
+    description: 'Grafik tren & prediksi',
+    iosIcon: 'chart.bar.fill',
+    androidIcon: 'bar_chart',
+  },
+  {
+    href: '/analytics/suggestions',
+    label: 'Rekomendasi',
+    description: 'Saran penghematan',
+    iosIcon: 'lightbulb.fill',
+    androidIcon: 'lightbulb',
+  },
 ];
 
 export default function DashboardScreen() {
@@ -42,6 +83,7 @@ export default function DashboardScreen() {
     user,
     summary,
     recentTransactions,
+    categories,
     categoryMap,
     loading,
     refreshing,
@@ -54,6 +96,8 @@ export default function DashboardScreen() {
     maxCategoryTotal,
     loadDashboard,
   } = useDashboardData();
+
+  const [formVisible, setFormVisible] = useState(false);
 
   const firstName = user?.name ? user.name.split(' ')[0] : '';
 
@@ -113,7 +157,7 @@ export default function DashboardScreen() {
 
           <View style={styles.actionsRow}>
             <Pressable
-              onPress={() => router.push('/transactions')}
+              onPress={() => setFormVisible(true)}
               style={({ pressed }) => [
                 styles.primaryAction,
                 { backgroundColor: colors.text },
@@ -131,23 +175,44 @@ export default function DashboardScreen() {
               </ThemedText>
             </Pressable>
 
-            <Pressable
-              onPress={() => router.push('/categories')}
-              style={({ pressed }) => [
-                styles.secondaryAction,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-                pressed && styles.pressed,
-              ]}
-            >
-              <SymbolView
-                name={{ ios: 'square.grid.2x2', android: 'category', web: 'grid_view' }}
-                size={18}
-                tintColor={colors.text}
-              />
-              <ThemedText style={[styles.secondaryActionText, { color: colors.text }]}>
-                Kategori
+            <View style={styles.secondaryActionWrap}>
+              <Link href="/categories" asChild>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.secondaryAction,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <SymbolView
+                    name={{ ios: 'square.grid.2x2', android: 'category', web: 'grid_view' }}
+                    size={18}
+                    tintColor={colors.text}
+                  />
+                  <ThemedText style={[styles.secondaryActionText, { color: colors.text }]}>
+                    Kategori
+                  </ThemedText>
+                </Pressable>
+              </Link>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <ThemedText style={[styles.sectionTitle, { color: colors.text }]}>
+                Fitur cepat
               </ThemedText>
-            </Pressable>
+            </View>
+            <View style={styles.featureRows}>
+              <View style={styles.featureRow}>
+                <FeatureButton item={QUICK_FEATURES[0]} />
+                <FeatureButton item={QUICK_FEATURES[1]} />
+              </View>
+              <View style={styles.featureRow}>
+                <FeatureButton item={QUICK_FEATURES[2]} />
+                <FeatureButton item={QUICK_FEATURES[3]} />
+              </View>
+            </View>
           </View>
 
           <View style={styles.section}>
@@ -172,11 +237,13 @@ export default function DashboardScreen() {
               <ThemedText style={[styles.sectionTitle, { color: colors.text }]}>
                 Transaksi terbaru
               </ThemedText>
-              <Pressable onPress={() => router.push('/transactions')}>
-                <ThemedText type="smallBold" style={{ color: colors.text }}>
-                  Lihat semua
-                </ThemedText>
-              </Pressable>
+              <Link href="/transactions" asChild>
+                <Pressable>
+                  <ThemedText type="smallBold" style={{ color: colors.text }}>
+                    Lihat semua
+                  </ThemedText>
+                </Pressable>
+              </Link>
             </View>
 
             <GlassCard noPadding>
@@ -199,7 +266,7 @@ export default function DashboardScreen() {
                     Catat pemasukan atau pengeluaran pertama Anda untuk melihat ringkasan di sini.
                   </ThemedText>
                   <Pressable
-                    onPress={() => router.push('/transactions')}
+                    onPress={() => setFormVisible(true)}
                     style={[styles.emptyCta, { backgroundColor: colors.text }]}
                   >
                     <ThemedText type="smallBold" style={{ color: colors.background }}>
@@ -222,7 +289,71 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
       </ScrollView>
+
+      {formVisible && (
+        <TransactionFormModal
+          visible={formVisible}
+          editingTransaction={null}
+          categories={categories}
+          defaultType="expense"
+          onClose={() => setFormVisible(false)}
+          onSaved={() => loadDashboard(true)}
+        />
+      )}
     </ThemedView>
+  );
+}
+
+function FeatureButton({ item }: { item: QuickFeatureItem }) {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const colors = Colors[scheme];
+
+  return (
+    <View style={styles.featureCell}>
+      <Link href={item.href} asChild>
+        <Pressable
+          style={({ pressed }) => [
+            styles.featureCard,
+            {
+              backgroundColor: scheme === 'dark' ? '#121214' : '#FFFFFF',
+              borderColor: colors.border,
+            },
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={styles.featureTopRow}>
+            <View style={[styles.featureIconBox, { backgroundColor: colors.text }]}>
+              <SymbolView
+                name={{
+                  ios: item.iosIcon,
+                  android: item.androidIcon as never,
+                  web: item.androidIcon as never,
+                }}
+                size={18}
+                tintColor={colors.background}
+              />
+            </View>
+            <SymbolView
+              name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+              size={14}
+              tintColor={colors.textSecondary}
+            />
+          </View>
+
+          <View style={styles.featureTextBlock}>
+            <ThemedText numberOfLines={1} style={[styles.featureLabel, { color: colors.text }]}>
+              {item.label}
+            </ThemedText>
+            <ThemedText
+              numberOfLines={2}
+              style={[styles.featureDesc, { color: colors.textSecondary }]}
+            >
+              {item.description}
+            </ThemedText>
+          </View>
+        </Pressable>
+      </Link>
+    </View>
   );
 }
 
@@ -255,7 +386,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two + 4,
   },
   primaryAction: {
-    flex: 1.4,
+    flex: 1.6,
     minHeight: 50,
     borderRadius: Radius.lg,
     flexDirection: 'row',
@@ -265,6 +396,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   primaryActionText: { fontSize: 15, fontWeight: '700' },
+  secondaryActionWrap: {
+    flex: 1,
+  },
   secondaryAction: {
     flex: 1,
     minHeight: 50,
@@ -310,5 +444,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two + 2,
     borderRadius: Radius.full,
+  },
+  featureRows: {
+    gap: Spacing.two + 2,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    gap: Spacing.two + 2,
+  },
+  featureCell: {
+    flex: 1,
+  },
+  featureCard: {
+    flex: 1,
+    minHeight: 112,
+    padding: Spacing.three,
+    borderRadius: Radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    justifyContent: 'space-between',
+    gap: Spacing.two + 2,
+  },
+  featureTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  featureIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featureTextBlock: {
+    gap: 3,
+  },
+  featureLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  featureDesc: {
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

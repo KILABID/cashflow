@@ -45,26 +45,39 @@ export function GlassCard({
     );
   }
 
+  const surfaceBackground =
+    variant === 'subtle'
+      ? colors.backgroundElement
+      : Platform.OS === 'android'
+        ? scheme === 'dark'
+          ? '#121214'
+          : '#FFFFFF'
+        : glass.backgroundColor;
+
   const containerStyle: StyleProp<ViewStyle> = [
     styles.base,
     noPadding ? null : styles.defaultPadding,
     {
-      backgroundColor: variant === 'subtle' ? colors.backgroundElement : glass.backgroundColor,
+      backgroundColor: surfaceBackground,
       borderColor: glass.borderColor,
       borderWidth: glass.borderWidth,
     },
-    variant === 'default' ? Shadow.sm : null,
+    Platform.OS !== 'android' && variant === 'default' ? Shadow.sm : null,
     style,
   ];
 
-  if (Platform.OS === 'web') {
-    return <View style={[containerStyle, webGlassStyle]}>{children}</View>;
+  if (Platform.OS === 'ios') {
+    return (
+      <GlassView style={containerStyle} glassEffectStyle="regular">
+        {children}
+      </GlassView>
+    );
   }
 
   return (
-    <GlassView style={containerStyle} glassEffectStyle="regular">
+    <View style={[containerStyle, Platform.OS === 'web' ? webGlassStyle : null]}>
       {children}
-    </GlassView>
+    </View>
   );
 }
 
@@ -76,6 +89,7 @@ const webGlassStyle = {
 const styles = StyleSheet.create({
   base: {
     borderRadius: Radius.xl,
+    borderCurve: 'continuous',
     overflow: 'hidden',
   },
   defaultPadding: {

@@ -6,7 +6,14 @@ import {
   BudgetCreateInput,
   BudgetUpdateInput,
   Category,
+  DashboardResponse,
+  MonthlyChartResponse,
   PaymentMethod,
+  PredictionResponse,
+  RecurringCreateInput,
+  RecurringTransaction,
+  RecurringUpdateInput,
+  SuggestionsResponse,
   Transaction,
   TransactionSummary,
   TransactionType,
@@ -227,4 +234,73 @@ export const budgetApi = {
     apiRequest<Budget>(`/budgets/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
 
   delete: (id: string) => apiRequest(`/budgets/${id}`, { method: 'DELETE' }),
+};
+
+export const recurringApi = {
+  list: (params?: { is_active?: boolean; type?: TransactionType }) =>
+    apiRequest<RecurringTransaction[]>(
+      `/recurring-transactions${buildQueryString(
+        params
+          ? {
+              is_active: params.is_active === undefined ? undefined : String(params.is_active),
+              type: params.type,
+            }
+          : undefined
+      )}`
+    ),
+
+  create: (body: RecurringCreateInput) =>
+    apiRequest<RecurringTransaction>('/recurring-transactions', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  get: (id: string) => apiRequest<RecurringTransaction>(`/recurring-transactions/${id}`),
+
+  update: (id: string, body: RecurringUpdateInput) =>
+    apiRequest<RecurringTransaction>(`/recurring-transactions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+
+  delete: (id: string) =>
+    apiRequest(`/recurring-transactions/${id}`, { method: 'DELETE' }),
+
+  pause: (id: string) =>
+    apiRequest<RecurringTransaction>(`/recurring-transactions/${id}/pause`, {
+      method: 'POST',
+    }),
+
+  resume: (id: string) =>
+    apiRequest<RecurringTransaction>(`/recurring-transactions/${id}/resume`, {
+      method: 'POST',
+    }),
+
+  upcoming: (params?: { days?: number }) =>
+    apiRequest<RecurringTransaction[]>(
+      `/recurring-transactions/upcoming${buildQueryString(params)}`
+    ),
+};
+
+export const analyticsApi = {
+  monthlyChart: (params?: {
+    year?: number;
+    months?: number;
+    breakdown_month?: string;
+  }) =>
+    apiRequest<MonthlyChartResponse>(
+      `/analytics/monthly-chart${buildQueryString(params)}`
+    ),
+
+  prediction: () => apiRequest<PredictionResponse>('/analytics/prediction'),
+
+  suggestions: (params?: { month?: string }) =>
+    apiRequest<SuggestionsResponse>(
+      `/analytics/suggestions${buildQueryString(params)}`
+    ),
+
+  dashboard: (params?: { month?: string }) =>
+    apiRequest<DashboardResponse>(
+      `/analytics/dashboard${buildQueryString(params)}`
+    ),
 };

@@ -89,7 +89,18 @@ export default function BudgetsScreen() {
       >
         <Animated.View entering={FadeInDown.duration(300)} style={styles.inner}>
           <View style={styles.header}>
-            <View>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={10}
+              style={[styles.backBtn, { backgroundColor: colors.backgroundElement }]}
+            >
+              <SymbolView
+                name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
+                size={18}
+                tintColor={colors.text}
+              />
+            </Pressable>
+            <View style={{ flex: 1 }}>
               <ThemedText style={[styles.title, { color: colors.text }]}>Budget</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Pantau batas pengeluaran bulanan
@@ -271,6 +282,13 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.5 },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
